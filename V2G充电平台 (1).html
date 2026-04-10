@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>绿联充 · V2G智慧充电平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=DM+Sans:ital,wght@0,300;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1B6FE8;
+    --primary-light: #4E93FF;
+    --primary-soft: #EBF2FF;
+    --accent: #00C9A7;
+    --accent-warm: #F4A535;
+    --bg: #F5F8FF;
+    --surface: #FFFFFF;
+    --surface2: #F0F5FF;
+    --text: #1A1E2E;
+    --text-2: #5A6070;
+    --text-3: #9BA3B8;
+    --border: #E0E8F5;
+    --shadow: 0 4px 24px rgba(27,111,232,0.10);
+    --shadow-hover: 0 8px 32px rgba(27,111,232,0.18);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SHELL ─── */
+  .shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0 24px;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform .3s ease;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -.3px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: .5px;
+    font-weight: 300;
+  }
+
+  nav {
+    padding: 20px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-section {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 12px 12px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 14px;
+    color: var(--text-2);
+    font-weight: 400;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .nav-item.active {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .nav-icon {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    opacity: .7;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent-warm);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .nav-item.active .nav-badge {
+    background: rgba(255,255,255,.25);
+  }
+
+  .sidebar-bottom {
+    padding: 0 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background .2s;
+  }
+
+  .user-card:hover { background: var(--primary-soft); }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+
+  .user-info .name { font-size: 13px; font-weight: 500; }
+  .user-info .tag { font-size: 11px; color: var(--text-3); }
+
+  /* ─── MAIN ─── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: var(--primary);
+    transition: all .2s;
+    position: relative;
+  }
+
+  .icon-btn:hover { background: var(--primary); color: #fff; }
+
+  .notif-dot {
+    width: 8px; height: 8px;
+    background: #FF4D5B;
+    border-radius: 50%;
+    position: absolute;
+    top: 6px; right: 6px;
+    border: 2px solid #fff;
+  }
+
+  .weather-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-soft);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding: 28px 32px 40px; animation: fadeIn .25s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .gap-20 { display: flex; flex-direction: column; gap: 20px; }
+  .gap-16 { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    border: 1px solid var(--border);
+    transition: all .25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+    border-color: transparent;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 0 var(--radius) 0 80px;
+    opacity: .07;
+  }
+
+  .stat-card.blue::before { background: var(--primary); }
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.yellow::before { background: var(--accent-warm); }
+  .stat-card.red::before { background: #FF6B7A; }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .stat-unit {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-2);
+    margin-left: 2px;
+  }
+
+  .stat-change {
+    margin-top: 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-change.up { color: var(--accent); }
+  .stat-change.down { color: #FF6B7A; }
+
+  .stat-icon {
+    position: absolute;
+    top: 20px; right: 20px;
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .stat-icon.blue { background: var(--primary-soft); }
+  .stat-icon.green { background: #E6FAF7; }
+  .stat-icon.yellow { background: #FEF5E6; }
+  .stat-icon.red { background: #FFF0F1; }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .see-all {
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    transition: gap .2s;
+  }
+
+  .see-all:hover { gap: 6px; }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: all .2s;
+  }
+
+  .card:hover { box-shadow: var(--shadow); }
+  .card-body { padding: 22px; }
+  .card-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+
+  /* ─── HERO CARD ─── */
+  .hero-card {
+    background: linear-gradient(135deg, var(--primary) 0%, #0B4FC9 60%, #0D3A9E 100%);
+    border-radius: var(--radius);
+    padding: 28px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: -60px; top: -60px;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,.04);
+    border-radius: 50%;
+    right: 60px; bottom: -40px;
+  }
+
+  .hero-greeting { font-size: 13px; opacity: .75; margin-bottom: 6px; }
+  .hero-name { font-size: 22px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 20px; }
+
+  .hero-balance-label { font-size: 11px; opacity: .65; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+  .hero-balance {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+
+  .hero-actions { display: flex; gap: 10px; }
+
+  .hero-btn {
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .hero-btn:hover { background: rgba(255,255,255,.28); }
+  .hero-btn.solid { background: rgba(255,255,255,.95); color: var(--primary); }
+  .hero-btn.solid:hover { background: #fff; }
+
+  /* ─── CHARGING STATUS ─── */
+  .charge-status-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all .2s;
+  }
+
+  .charge-status-card:hover { box-shadow: var(--shadow); }
+
+  .charge-circle {
+    width: 72px; height: 72px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .charge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .charge-track { fill: none; stroke: var(--border); stroke-width: 5; }
+  .charge-fill { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .charge-pct {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .charge-info { flex: 1; }
+  .charge-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .charge-station { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
+
+  .charge-row { display: flex; gap: 16px; }
+  .charge-meta { font-size: 12px; color: var(--text-3); }
+  .charge-meta span { color: var(--text); font-weight: 500; }
+
+  .charge-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge.charging { background: #E6FAF7; color: var(--accent); }
+  .badge.v2g { background: #FFF5E6; color: var(--accent-warm); }
+  .badge.idle { background: var(--primary-soft); color: var(--primary); }
+  .badge.error { background: #FFF0F1; color: #FF4D5B; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.5s infinite; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+
+  /* ─── STATIONS LIST ─── */
+  .station-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .station-item:last-child { border-bottom: none; }
+  .station-item:hover { background: var(--primary-soft); }
+
+  .station-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .station-icon.avail { background: #E6FAF7; }
+  .station-icon.busy { background: #FFF5E6; }
+  .station-icon.full { background: #FFF0F1; }
+
+  .station-info { flex: 1; }
+  .station-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .station-detail { font-size: 12px; color: var(--text-2); }
+
+  .station-right { text-align: right; }
+  .station-dist { font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+  .station-price { font-size: 11px; color: var(--text-3); }
+
+  /* ─── MAP AREA ─── */
+  .map-area {
+    background: linear-gradient(160deg, #EBF2FF 0%, #D6E8FF 100%);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(27,111,232,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27,111,232,.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .map-road-h {
+    position: absolute;
+    height: 3px;
+    background: rgba(27,111,232,.15);
+    border-radius: 2px;
+  }
+
+  .map-road-v {
+    position: absolute;
+    width: 3px;
+    background: rgba(27,111,232,.15);
+    border-radius: 2px;
+  }
+
+  .map-pin {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transform: translate(-50%, -100%);
+    transition: transform .2s;
+  }
+
+  .map-pin:hover { transform: translate(-50%, -100%) scale(1.1); }
+
+  .map-pin-bubble {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(27,111,232,.2);
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+
+  .map-pin-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+
+  .map-pin.green .map-pin-dot { background: var(--accent); }
+  .map-pin.yellow .map-pin-dot { background: var(--accent-warm); }
+  .map-pin.red .map-pin-dot { background: #FF4D5B; }
+
+  .map-me {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 6px rgba(27,111,232,.2);
+    animation: me-pulse 2s infinite;
+    transform: translate(-50%,-50%);
+  }
+
+  @keyframes me-pulse {
+    0%,100% { box-shadow: 0 0 0 6px rgba(27,111,232,.2); }
+    50% { box-shadow: 0 0 0 12px rgba(27,111,232,.05); }
+  }
+
+  .map-search {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 320px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(27,111,232,.15);
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+    cursor: text;
+    border: 1px solid var(--border);
+  }
+
+  .map-legend {
+    position: absolute;
+    bottom: 12px; right: 12px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    font-size: 10px;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s ease;
+  }
+
+  /* ─── PRICING TABLE ─── */
+  .price-table { border-collapse: collapse; width: 100%; }
+  .price-table th {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 16px;
+    text-align: left;
+    letter-spacing: .3px;
+  }
+
+  .price-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .price-table tr:last-child td { border-bottom: none; }
+  .price-table tr:hover td { background: var(--primary-soft); }
+
+  .price-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* ─── TIMELINE ─── */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -21px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--border);
+    top: 2px;
+  }
+
+  .timeline-dot.green { background: var(--accent); }
+  .timeline-dot.yellow { background: var(--accent-warm); }
+  .timeline-dot.gray { background: var(--text-3); }
+
+  .timeline-time { font-size: 11px; color: var(--text-3); min-width: 50px; padding-top: 2px; }
+  .timeline-text { font-size: 13px; color: var(--text-2); }
+  .timeline-text strong { color: var(--text); font-weight: 600; }
+
+  /* ─── V2G PANEL ─── */
+  .v2g-hero {
+    background: linear-gradient(135deg, #0D3A9E 0%, var(--primary) 50%, #00C9A7 100%);
+    border-radius: var(--radius);
+    padding: 28px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .v2g-hero::after {
+    content: '⚡';
+    position: absolute;
+    right: 24px; top: 20px;
+    font-size: 64px;
+    opacity: .12;
+  }
+
+  .v2g-stats { display: flex; gap: 28px; margin-top: 20px; }
+  .v2g-stat-item { }
+  .v2g-stat-label { font-size: 11px; opacity: .65; margin-bottom: 4px; }
+  .v2g-stat-value { font-family: 'DM Sans', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.5px; }
+
+  .v2g-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .v2g-toggle-label { font-size: 14px; font-weight: 500; }
+  .v2g-toggle-desc { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+  .toggle {
+    width: 48px; height: 26px;
+    border-radius: 999px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background .25s;
+    flex-shrink: 0;
+  }
+
+  .toggle.on { background: var(--primary); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px; left: 3px;
+    transition: transform .25s;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  }
+
+  .toggle.on::after { transform: translateX(22px); }
+
+  /* ─── FORM ─── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: .5px; }
+  .form-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(27,111,232,.1);
+  }
+
+  .btn {
+    padding: 11px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1560D0; box-shadow: 0 4px 16px rgba(27,111,232,.35); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-2); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #00B396; }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--primary-soft);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all .2s;
+  }
+
+  .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  /* ─── NOTIFICATION ─── */
+  .notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .notif-item:hover { background: var(--primary-soft); }
+  .notif-item.unread { background: #F5F9FF; }
+
+  .notif-icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .notif-content { flex: 1; }
+  .notif-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .notif-body { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 4px; flex-shrink: 0; }
+
+  /* ─── RECORDS ─── */
+  .record-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+    cursor: pointer;
+  }
+
+  .record-item:hover { background: var(--primary-soft); }
+  .record-item:last-child { border-bottom: none; }
+
+  .record-icon {
+    width: 42px; height: 42px;
+    border-radius: 13px;
+    background: var(--primary-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .record-info { flex: 1; }
+  .record-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .record-sub { font-size: 11px; color: var(--text-3); }
+
+  .record-amount { text-align: right; }
+  .record-money {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .record-money.charge { color: var(--text); }
+  .record-money.earn { color: var(--accent); }
+  .record-date { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  /* ─── QUICK ACTIONS ─── */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+
+  .quick-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .quick-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  .quick-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+
+  /* ─── MOBILE TOGGLE ─── */
+  .mobile-toggle {
+    display: none;
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 4px 20px rgba(27,111,232,.35);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  /* ─── TOOLTIP ─── */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 11px; padding: 5px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .tooltip-wrap:hover .tooltip { opacity: 1; }
+
+  /* ─── SLIDER ─── */
+  .slider-wrap { padding: 10px 0; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 6px rgba(27,111,232,.3);
+    cursor: pointer;
+  }
+  input[type="range"].accent::-webkit-slider-thumb { background: var(--accent); }
+
+  /* ─── MISC ─── */
+  .text-primary { color: var(--primary); }
+  .text-accent { color: var(--accent); }
+  .text-muted { color: var(--text-3); font-size: 12px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-center { display: flex; align-items: center; gap: 8px; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .quick-grid { grid-template-columns: repeat(4,1fr); }
+    .mobile-toggle { display: block; }
+    .page { padding: 20px 16px 80px; }
+    .topbar { padding: 0 16px; }
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4, .quick-grid { grid-template-columns: 1fr 1fr; }
+    .v2g-stats { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">绿联充</div>
+        <div class="logo-sub">V2G · SMART CHARGING</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-section">主要功能</div>
+      <div class="nav-item active" onclick="navigate('home', this)">
+        <div class="nav-icon">🏠</div>首页总览
+      </div>
+      <div class="nav-item" onclick="navigate('map', this)">
+        <div class="nav-icon">🗺️</div>充电地图
+      </div>
+      <div class="nav-item" onclick="navigate('charging', this)">
+        <div class="nav-icon">🔋</div>充电管理
+        <div class="nav-badge">1</div>
+      </div>
+      <div class="nav-item" onclick="navigate('v2g', this)">
+        <div class="nav-icon">⚡</div>V2G放电
+      </div>
+
+      <div class="nav-section" style="margin-top:8px">账户服务</div>
+      <div class="nav-item" onclick="navigate('pricing', this)">
+        <div class="nav-icon">💰</div>费用透明
+      </div>
+      <div class="nav-item" onclick="navigate('records', this)">
+        <div class="nav-icon">📋</div>充电记录
+      </div>
+      <div class="nav-item" onclick="navigate('notify', this)">
+        <div class="nav-icon">🔔</div>消息通知
+        <div class="nav-badge">3</div>
+      </div>
+      <div class="nav-item" onclick="navigate('profile', this)">
+        <div class="nav-icon">👤</div>个人中心
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="avatar">李</div>
+        <div class="user-info">
+          <div class="name">李瑾睿</div>
+          <div class="tag">🚗 Model Y · 沪A·8E888</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="page-title" id="topbar-title">首页总览</div>
+      <div class="topbar-right">
+        <div class="weather-chip">🌤 22°C · 江苏镇江</div>
+        <button class="icon-btn" onclick="navigate('notify', document.querySelector('.nav-item:nth-child(8)'))">
+          🔔
+          <div class="notif-dot"></div>
+        </button>
+        <button class="icon-btn">⚙️</button>
+      </div>
+    </header>
+
+    <!-- PAGE: HOME -->
+    <div class="page active" id="page-home">
+      <!-- Hero -->
+      <div class="hero-card" style="margin-bottom:20px">
+        <div class="hero-greeting">早上好 👋</div>
+        <div class="hero-name">李瑾睿，欢迎回来</div>
+        <div class="hero-balance-label">账户余额</div>
+        <div class="hero-balance">¥ 286.50</div>
+        <div class="hero-actions">
+          <button class="hero-btn solid" onclick="navigate('map', document.querySelectorAll('.nav-item')[1])">🔍 找桩充电</button>
+          <button class="hero-btn" onclick="navigate('v2g', document.querySelectorAll('.nav-item')[3])">⚡ V2G放电赚钱</button>
+          <button class="hero-btn">💳 充值</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat-card blue">
+          <div class="stat-icon blue">🔌</div>
+          <div class="stat-label">本月充电</div>
+          <div class="stat-value">348<span class="stat-unit">kWh</span></div>
+          <div class="stat-change up">↑ 12% 较上月</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">💰</div>
+          <div class="stat-label">V2G收益</div>
+          <div class="stat-value">¥<span style="font-size:22px">43.8</span></div>
+          <div class="stat-change up">↑ 本月已赚取</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon yellow">♻️</div>
+          <div class="stat-label">碳减排</div>
+          <div class="stat-value">28<span class="stat-unit">kg</span></div>
+          <div class="stat-change up">相当于种树 3 棵</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">⚡</div>
+          <div class="stat-label">当前电量</div>
+          <div class="stat-value">78<span class="stat-unit">%</span></div>
+          <div class="stat-change" style="color:var(--accent)">续航约 380 km</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-grid">
+        <div class="quick-item" onclick="navigate('map', document.querySelectorAll('.nav-item')[1])">
+          <div class="quick-icon" style="background:#EBF2FF">🗺️</div>
+          <div class="quick-label">附近充电桩</div>
+        </div>
+        <div class="quick-item" onclick="navigate('v2g', document.querySelectorAll('.nav-item')[3])">
+          <div class="quick-icon" style="background:#E6FAF7">⚡</div>
+          <div class="quick-label">V2G放电</div>
+        </div>
+        <div class="quick-item" onclick="navigate('pricing', document.querySelectorAll('.nav-item')[4])">
+          <div class="quick-icon" style="background:#FEF5E6">💰</div>
+          <div class="quick-label">查看费率</div>
+        </div>
+        <div class="quick-item" onclick="navigate('records', document.querySelectorAll('.nav-item')[5])">
+          <div class="quick-icon" style="background:#F5F0FF">📋</div>
+          <div class="quick-label">充电记录</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Current Charging -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">🔋 当前充电状态</div>
+            <div class="see-all" onclick="navigate('charging', document.querySelectorAll('.nav-item')[2])">详情 →</div>
+          </div>
+          <div class="charge-status-card">
+            <div class="charge-circle">
+              <svg class="charge-svg" viewBox="0 0 70 70">
+                <circle class="charge-track" cx="35" cy="35" r="28"/>
+                <circle class="charge-fill" cx="35" cy="35" r="28"
+                  stroke="url(#grad1)"
+                  stroke-dasharray="175.9"
+                  stroke-dashoffset="38.7"
+                  id="main-charge-arc"/>
+                <defs>
+                  <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1B6FE8"/>
+                    <stop offset="100%" stop-color="#00C9A7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="charge-pct">78%</div>
+            </div>
+            <div class="charge-info">
+              <div class="charge-name">Model Y 长续航</div>
+              <div class="charge-station">📍 镇江万达广场充电站</div>
+              <div class="charge-row">
+                <div class="charge-meta">剩余时长 <span>32分钟</span></div>
+                <div class="charge-meta">功率 <span>60kW</span></div>
+              </div>
+            </div>
+            <div class="charge-action">
+              <div class="badge charging"><div class="badge-dot"></div>充电中</div>
+              <button class="btn btn-outline" style="padding:7px 14px;font-size:12px">停止</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">📅 近期动态</div>
+            <div class="see-all" onclick="navigate('records', document.querySelectorAll('.nav-item')[5])">全部 →</div>
+          </div>
+          <div class="card">
+            <div class="timeline" style="padding:16px 16px 16px 36px">
+              <div class="timeline-item">
+                <div class="timeline-dot green"></div>
+                <div class="timeline-time">10:32</div>
+                <div class="timeline-text">开始充电于 <strong>万达广场</strong>，功率 60kW</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot yellow"></div>
+                <div class="timeline-time">08:15</div>
+                <div class="timeline-text">V2G放电完成，获益 <strong style="color:var(--accent)">¥ 6.40</strong></div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-time">昨天</div>
+                <div class="timeline-text">充电 45kWh，花费 <strong>¥ 29.70</strong></div>
+              </div>
+              <div class="timeline-item" style="margin-bottom:0">
+                <div class="timeline-dot gray"></div>
+                <div class="timeline-time">昨天</div>
+                <div class="timeline-text">收到 <strong>电价谷段</strong> 提醒</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: MAP -->
+    <div class="page" id="page-map">
+      <div class="gap-20">
+        <!-- Map -->
+        <div class="map-area">
+          <div class="map-grid"></div>
+          <!-- Roads -->
+          <div class="map-road-h" style="top:40%;left:0;right:0;opacity:.5"></div>
+          <div class="map-road-h" style="top:65%;left:0;right:0"></div>
+          <div class="map-road-v" style="left:30%;top:0;bottom:0"></div>
+          <div class="map-road-v" style="left:65%;top:0;bottom:0;opacity:.5"></div>
+          <!-- Pins -->
+          <div class="map-pin green" style="left:32%;top:42%">
+            <div class="map-pin-bubble">万达广场 · ¥0.85/kWh</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <div class="map-pin green" style="left:64%;top:38%">
+            <div class="map-pin-bubble">苏宁广场 · ¥0.90/kWh</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <div class="map-pin yellow" style="left:45%;top:68%">
+            <div class="map-pin-bubble">南山停车场 · 2/8桩可用</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <div class="map-pin red" style="left:22%;top:62%">
+            <div class="map-pin-bubble">西区充电站 · 已满</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <div class="map-pin green" style="left:78%;top:60%">
+            <div class="map-pin-bubble">长途汽车站 · ¥0.82/kWh</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <!-- Me -->
+          <div class="map-me" style="left:50%;top:50%"></div>
+          <!-- Search -->
+          <div class="map-search">🔍&nbsp; 搜索充电站、地址...</div>
+          <!-- Legend -->
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>空闲可用</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-warm)"></div>部分可用</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#FF4D5B"></div>暂时满员</div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs">
+          <div class="tab active" onclick="setTab(this)">📍 全部</div>
+          <div class="tab" onclick="setTab(this)">⚡ 超充</div>
+          <div class="tab" onclick="setTab(this)">🔋 快充</div>
+          <div class="tab" onclick="setTab(this)">💰 V2G支持</div>
+        </div>
+
+        <!-- Station List -->
+        <div class="card">
+          <div class="card-header">
+            <div class="section-title">附近充电站 · 5 个结果</div>
+            <div class="text-muted">距离排序</div>
+          </div>
+          <div class="station-item" onclick="showStationDetail('万达广场超充站')">
+            <div class="station-icon avail">⚡</div>
+            <div class="station-info">
+              <div class="station-name">万达广场超充站</div>
+              <div class="station-detail">🟢 8/10桩可用 · 最高 120kW · 支持V2G</div>
+            </div>
+            <div class="station-right">
+              <div class="station-dist">0.8km</div>
+              <div class="station-price">¥ 0.85/kWh</div>
+            </div>
+          </div>
+          <div class="station-item" onclick="showStationDetail('苏宁广场充电站')">
+            <div class="station-icon avail">⚡</div>
+            <div class="station-info">
+              <div class="station-name">苏宁广场充电站</div>
+              <div class="station-detail">🟢 6/8桩可用 · 最高 60kW</div>
+            </div>
+            <div class="station-right">
+              <div class="station-dist">1.2km</div>
+              <div class="station-price">¥ 0.90/kWh</div>
+            </div>
+          </div>
+          <div class="station-item" onclick="showStationDetail('南山停车场')">
+            <div class="station-icon busy">🔋</div>
+            <div class="station-info">
+              <div class="station-name">南山停车场充电区</div>
+              <div class="station-detail">🟡 2/8桩可用 · 最高 30kW · 支持V2G</div>
+            </div>
+            <div class="station-right">
+              <div class="station-dist">1.8km</div>
+              <div class="station-price">¥ 0.80/kWh</div>
+            </div>
+          </div>
+          <div class="station-item">
+            <div class="station-icon full">🔴</div>
+            <div class="station-info">
+              <div class="station-name">西区大型充电站</div>
+              <div class="station-detail">🔴 0/12桩可用 · 预计等待 20min</div>
+            </div>
+            <div class="station-right">
+              <div class="station-dist">2.1km</div>
+              <div class="station-price">¥ 0.78/kWh</div>
+            </div>
+          </div>
+          <div class="station-item" onclick="showStationDetail('长途汽车站')">
+            <div class="station-icon avail">⚡</div>
+            <div class="station-info">
+              <div class="station-name">长途汽车站充电区</div>
+              <div class="station-detail">🟢 10/12桩可用 · 最高 60kW · 支持V2G</div>
+            </div>
+            <div class="station-right">
+              <div class="station-dist">2.5km</div>
+              <div class="station-price">¥ 0.82/kWh</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CHARGING -->
+    <div class="page" id="page-charging">
+      <div class="grid-2" style="margin-bottom:20px">
+        <!-- Active Session -->
+        <div>
+          <div class="section-header"><div class="section-title">🔋 当前充电会话</div></div>
+          <div class="card">
+            <div class="card-body">
+              <div style="text-align:center;padding:10px 0 20px">
+                <div style="position:relative;width:140px;height:140px;margin:0 auto">
+                  <svg viewBox="0 0 140 140" style="width:100%;height:100%;transform:rotate(-90deg)">
+                    <circle cx="70" cy="70" r="58" fill="none" stroke="var(--border)" stroke-width="10"/>
+                    <circle cx="70" cy="70" r="58" fill="none" stroke="url(#g2)" stroke-width="10"
+                      stroke-linecap="round"
+                      stroke-dasharray="364.4"
+                      stroke-dashoffset="80.2"
+                      id="big-arc"/>
+                    <defs>
+                      <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1B6FE8"/>
+                        <stop offset="100%" stop-color="#00C9A7"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+                    <div style="font-family:'DM Sans',sans-serif;font-size:32px;font-weight:700;color:var(--text)">78%</div>
+                    <div style="font-size:12px;color:var(--text-3)">电池电量</div>
+                  </div>
+                </div>
+                <div class="badge charging" style="margin:16px auto 0;display:inline-flex"><div class="badge-dot"></div>充电中</div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="text-align:center;padding:12px;background:var(--bg);border-radius:12px">
+                  <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">充电功率</div>
+                  <div style="font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;color:var(--primary)">60 <span style="font-size:12px;font-weight:400">kW</span></div>
+                </div>
+                <div style="text-align:center;padding:12px;background:var(--bg);border-radius:12px">
+                  <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">剩余时间</div>
+                  <div style="font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;color:var(--accent)">32 <span style="font-size:12px;font-weight:400">分钟</span></div>
+                </div>
+                <div style="text-align:center;padding:12px;background:var(--bg);border-radius:12px">
+                  <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">已充电量</div>
+                  <div style="font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700">18.4 <span style="font-size:12px;font-weight:400">kWh</span></div>
+                </div>
+                <div style="text-align:center;padding:12px;background:var(--bg);border-radius:12px">
+                  <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">当前费用</div>
+                  <div style="font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;color:var(--accent-warm)">¥ 15.64</div>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;display:flex;gap:10px">
+                <button class="btn btn-outline" style="flex:1">⏸ 暂停充电</button>
+                <button class="btn btn-primary" style="flex:1">⏹ 结束充电</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Set Target + Station Info -->
+        <div class="gap-20">
+          <div>
+            <div class="section-header"><div class="section-title">🎯 充电目标设置</div></div>
+            <div class="card">
+              <div class="card-body">
+                <div style="font-size:13px;color:var(--text-2);margin-bottom:12px">拖动滑块设置目标电量</div>
+                <div class="slider-wrap">
+                  <input type="range" min="50" max="100" value="90" oninput="updateTarget(this.value)" id="target-slider">
+                </div>
+                <div class="flex-between" style="margin-top:8px">
+                  <span class="text-muted">目标电量</span>
+                  <span style="font-family:'DM Sans',sans-serif;font-weight:700;color:var(--primary);font-size:18px" id="target-val">90%</span>
+                </div>
+                <div class="divider"></div>
+                <div class="flex-between">
+                  <span class="text-muted">智能定时充电</span>
+                  <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div style="font-size:12px;color:var(--text-3);margin-top:6px">🌙 将于 23:00（谷价时段）自动开始充电</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-header"><div class="section-title">📍 充电站信息</div></div>
+            <div class="card">
+              <div class="card-body">
+                <div style="font-weight:600;margin-bottom:6px">万达广场超充站</div>
+                <div style="font-size:12px;color:var(--text-2);margin-bottom:12px">📍 镇江市新区万达广场 B1 层停车场</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                  <div class="badge idle">120kW 超充</div>
+                  <div class="badge charging" style="background:#E6FAF7">V2G 支持</div>
+                  <div class="badge idle">24小时</div>
+                </div>
+                <div class="flex-between">
+                  <div class="text-muted">桩位</div>
+                  <div style="font-size:13px;font-weight:600">8/10 可用</div>
+                </div>
+                <div class="progress-bar" style="margin-bottom:12px">
+                  <div class="progress-fill" style="width:80%;background:var(--accent)"></div>
+                </div>
+                <div class="flex-between">
+                  <div class="text-muted">电价（当前）</div>
+                  <div style="font-size:14px;font-weight:700;color:var(--primary)">¥ 0.85 / kWh</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: V2G -->
+    <div class="page" id="page-v2g">
+      <div class="gap-20">
+        <div class="v2g-hero">
+          <div style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">V2G · 车辆到电网</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:4px">用你的电动车赚钱</div>
+          <div style="font-size:14px;opacity:.75">在用电高峰期向电网输电，获取可观收益</div>
+          <div class="v2g-stats">
+            <div class="v2g-stat-item">
+              <div class="v2g-stat-label">本月收益</div>
+              <div class="v2g-stat-value">¥ 43.80</div>
+            </div>
+            <div class="v2g-stat-item">
+              <div class="v2g-stat-label">已放电量</div>
+              <div class="v2g-stat-value">52 kWh</div>
+            </div>
+            <div class="v2g-stat-item">
+              <div class="v2g-stat-label">累计收益</div>
+              <div class="v2g-stat-value">¥ 312.5</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- V2G Controls -->
+          <div class="card">
+            <div class="card-header">
+              <div class="section-title">⚙️ V2G 设置</div>
+              <div class="badge charging"><div class="badge-dot"></div>已连接</div>
+            </div>
+            <div class="card-body">
+              <div class="v2g-toggle-row">
+                <div>
+                  <div class="v2g-toggle-label">启用 V2G 放电</div>
+                  <div class="v2g-toggle-desc">在高峰时段自动向电网放电</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="v2g-toggle-row">
+                <div>
+                  <div class="v2g-toggle-label">智能调度</div>
+                  <div class="v2g-toggle-desc">系统自动选择最优时段</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="v2g-toggle-row" style="border-bottom:none">
+                <div>
+                  <div class="v2g-toggle-label">放电通知</div>
+                  <div class="v2g-toggle-desc">每次放电完成后提醒</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="form-group">
+                <label class="form-label">最低保留电量（不低于）</label>
+                <div class="slider-wrap">
+                  <input type="range" class="accent" min="20" max="60" value="30" oninput="updateMinSOC(this.value)" id="soc-slider">
+                </div>
+                <div class="flex-between" style="margin-top:6px">
+                  <span class="text-muted">保底电量</span>
+                  <span style="font-weight:700;color:var(--accent)" id="soc-val">30%</span>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" style="width:100%;margin-top:8px">⚡ 立即开始放电</button>
+            </div>
+          </div>
+
+          <!-- Price Forecast -->
+          <div class="card">
+            <div class="card-header">
+              <div class="section-title">📊 今日电价预测</div>
+              <div class="text-muted">推荐放电时段</div>
+            </div>
+            <div class="card-body">
+              <div style="font-size:12px;color:var(--text-2);margin-bottom:14px">根据电网负载预测，以下时段放电收益最佳：</div>
+              
+              <!-- Simple bar chart -->
+              <div style="display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:8px">
+                <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px">
+                  <div style="background:var(--border);width:100%;border-radius:4px 4px 0 0" data-h="30"></div>
+                </div>
+              </div>
+              <div id="price-chart" style="display:flex;align-items:flex-end;gap:3px;height:70px;margin-bottom:6px"></div>
+              <div id="price-labels" style="display:flex;gap:3px;font-size:9px;color:var(--text-3)"></div>
+
+              <div style="margin-top:14px">
+                <div class="flex-between" style="margin-bottom:8px">
+                  <div class="flex-center"><div style="width:10px;height:10px;background:var(--accent-warm);border-radius:3px"></div><span style="font-size:12px;color:var(--text-2)">推荐放电</span></div>
+                  <span style="font-size:12px;font-weight:600;color:var(--accent-warm)">17:00–20:00</span>
+                </div>
+                <div class="flex-between">
+                  <div class="flex-center"><div style="width:10px;height:10px;background:var(--primary);border-radius:3px"></div><span style="font-size:12px;color:var(--text-2)">建议充电</span></div>
+                  <span style="font-size:12px;font-weight:600;color:var(--primary)">23:00–07:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- V2G Records -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">⚡ V2G 放电记录</div>
+            <div class="see-all">全部记录 →</div>
+          </div>
+          <div class="card">
+            <div class="record-item">
+              <div class="record-icon" style="background:#E6FAF7">⚡</div>
+              <div class="record-info">
+                <div class="record-title">万达广场 V2G 放电</div>
+                <div class="record-sub">08:00–10:30 · 放出 12.5kWh · 峰时电价</div>
+              </div>
+              <div class="record-amount">
+                <div class="record-money earn">+ ¥ 13.75</div>
+                <div class="record-date">今天</div>
+              </div>
+            </div>
+            <div class="record-item">
+              <div class="record-icon" style="background:#E6FAF7">⚡</div>
+              <div class="record-info">
+                <div class="record-title">南山停车场 V2G 放电</div>
+                <div class="record-sub">17:30–19:00 · 放出 8.2kWh · 晚高峰</div>
+              </div>
+              <div class="record-amount">
+                <div class="record-money earn">+ ¥ 9.02</div>
+                <div class="record-date">昨天</div>
+              </div>
+            </div>
+            <div class="record-item">
+              <div class="record-icon" style="background:#E6FAF7">⚡</div>
+              <div class="record-info">
+                <div class="record-title">长途汽车站 V2G 放电</div>
+                <div class="record-sub">08:00–11:00 · 放出 15.8kWh</div>
+              </div>
+              <div class="record-amount">
+                <div class="record-money earn">+ ¥ 17.38</div>
+                <div class="record-date">前天</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: PRICING -->
+    <div class="page" id="page-pricing">
+      <div class="grid-2" style="margin-bottom:20px">
+        <!-- Current Rate -->
+        <div class="stat-card blue" style="padding:28px">
+          <div class="stat-icon blue">💡</div>
+          <div class="stat-label">当前时段</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent)">🌙 谷时（23:00–07:00）</div>
+          <div class="stat-value">¥ 0.35<span class="stat-unit"> /kWh</span></div>
+          <div class="stat-change up">↓ 比峰时省 58%</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">⚡</div>
+          <div class="stat-label">V2G 卖电单价</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent-warm)">📈 峰时（17:00–20:00）</div>
+          <div class="stat-value">¥ 1.10<span class="stat-unit"> /kWh</span></div>
+          <div class="stat-change up">↑ 此时放电最划算</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Price Table -->
+        <div class="card">
+          <div class="card-header"><div class="section-title">💰 分时电价表</div></div>
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>时段</th>
+                <th>类型</th>
+                <th>充电价格</th>
+                <th>V2G卖电</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>23:00–07:00</td>
+                <td><div class="badge idle">谷时</div></td>
+                <td><div class="price-tag">¥ 0.35</div></td>
+                <td style="color:var(--text-3)">¥ 0.28</td>
+              </tr>
+              <tr>
+                <td>07:00–10:00</td>
+                <td><div class="badge charging">平时</div></td>
+                <td><div class="price-tag">¥ 0.68</div></td>
+                <td style="color:var(--text-3)">¥ 0.55</td>
+              </tr>
+              <tr>
+                <td>10:00–12:00</td>
+                <td><div class="badge charging">平时</div></td>
+                <td><div class="price-tag">¥ 0.65</div></td>
+                <td style="color:var(--text-3)">¥ 0.52</td>
+              </tr>
+              <tr>
+                <td>12:00–17:00</td>
+                <td><div class="badge charging">平时</div></td>
+                <td><div class="price-tag">¥ 0.68</div></td>
+                <td style="color:var(--text-3)">¥ 0.55</td>
+              </tr>
+              <tr>
+                <td style="color:var(--accent-warm);font-weight:600">17:00–20:00</td>
+                <td><div class="badge v2g">峰时 🔥</div></td>
+                <td><div class="price-tag" style="color:var(--accent-warm)">¥ 0.98</div></td>
+                <td><div class="price-tag" style="color:var(--accent)">¥ 1.10</div></td>
+              </tr>
+              <tr>
+                <td>20:00–23:00</td>
+                <td><div class="badge charging">平时</div></td>
+                <td><div class="price-tag">¥ 0.72</div></td>
+                <td style="color:var(--text-3)">¥ 0.60</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:14px 16px;font-size:11px;color:var(--text-3);background:var(--bg);border-top:1px solid var(--border)">
+            ✅ 以上电价均含服务费 · 更新于 2026年4月10日 · 数据来源：国家电网江苏省价格政策
+          </div>
+        </div>
+
+        <!-- Calculator -->
+        <div class="card">
+          <div class="card-header"><div class="section-title">🧮 充电费用估算</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">充电量 (kWh)</label>
+              <input type="number" class="form-input" value="50" id="calc-kwh" oninput="calcCost()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">充电时段</label>
+              <select class="form-input" id="calc-time" onchange="calcCost()">
+                <option value="0.35">谷时（23:00–07:00）· ¥0.35/kWh</option>
+                <option value="0.68" selected>平时（07:00–17:00）· ¥0.68/kWh</option>
+                <option value="0.98">峰时（17:00–20:00）· ¥0.98/kWh</option>
+              </select>
+            </div>
+            <div style="background:var(--primary-soft);border-radius:var(--radius-sm);padding:18px;text-align:center;margin-top:8px">
+              <div style="font-size:12px;color:var(--primary);margin-bottom:6px">预计费用</div>
+              <div style="font-family:'DM Sans',sans-serif;font-size:36px;font-weight:700;color:var(--primary)" id="calc-result">¥ 34.00</div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:6px" id="calc-tip">若在谷时充电可节省 ¥ 16.50</div>
+            </div>
+
+            <div class="divider"></div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text)">💡 聪明充电小贴士</div>
+            <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+              • 谷时充电最便宜（每晚 23:00 后）<br>
+              • 峰时放电赚收益（17:00–20:00）<br>
+              • 开启智能定时可自动抢谷时电价<br>
+              • 每月 V2G 收益可抵扣充电费用
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: RECORDS -->
+    <div class="page" id="page-records">
+      <div class="tabs">
+        <div class="tab active" onclick="setTab(this)">全部</div>
+        <div class="tab" onclick="setTab(this)">充电消费</div>
+        <div class="tab" onclick="setTab(this)">V2G收益</div>
+        <div class="tab" onclick="setTab(this)">充值记录</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="stat-card blue">
+          <div class="stat-label">本月充电消费</div>
+          <div class="stat-value">¥ <span style="font-size:26px">186</span><span class="stat-unit">.40</span></div>
+          <div class="stat-change down">↑ 较上月 +¥23.50</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">本月V2G收益</div>
+          <div class="stat-value">¥ <span style="font-size:26px">43</span><span class="stat-unit">.80</span></div>
+          <div class="stat-change up">↑ 较上月 +¥12.30</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="record-item">
+          <div class="record-icon">🔌</div>
+          <div class="record-info">
+            <div class="record-title">万达广场超充站</div>
+            <div class="record-sub">今天 10:32 · 18.4kWh · 桩号 A-03</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money charge">- ¥ 15.64</div>
+            <div class="record-date">进行中</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-icon" style="background:#E6FAF7">⚡</div>
+          <div class="record-info">
+            <div class="record-title">V2G放电 · 万达广场</div>
+            <div class="record-sub">今天 08:00–10:30 · 12.5kWh</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money earn">+ ¥ 13.75</div>
+            <div class="record-date">今天</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-icon">🔌</div>
+          <div class="record-info">
+            <div class="record-title">南山停车场充电区</div>
+            <div class="record-sub">昨天 22:45 · 45kWh · 谷时计费</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money charge">- ¥ 15.75</div>
+            <div class="record-date">昨天</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-icon" style="background:#E6FAF7">⚡</div>
+          <div class="record-info">
+            <div class="record-title">V2G放电 · 南山停车场</div>
+            <div class="record-sub">昨天 17:30–19:00 · 8.2kWh</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money earn">+ ¥ 9.02</div>
+            <div class="record-date">昨天</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-icon">🔌</div>
+          <div class="record-info">
+            <div class="record-title">苏宁广场充电站</div>
+            <div class="record-sub">4月8日 14:20 · 30kWh · 桩号 B-07</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money charge">- ¥ 27.00</div>
+            <div class="record-date">4月8日</div>
+          </div>
+        </div>
+        <div class="record-item">
+          <div class="record-icon" style="background:#FFF5E6">💳</div>
+          <div class="record-info">
+            <div class="record-title">账户充值</div>
+            <div class="record-sub">4月7日 · 支付宝</div>
+          </div>
+          <div class="record-amount">
+            <div class="record-money earn">+ ¥ 200.00</div>
+            <div class="record-date">4月7日</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: NOTIFICATIONS -->
+    <div class="page" id="page-notify">
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px">3 条未读消息</div>
+      <div class="card">
+        <div class="notif-item unread">
+          <div class="notif-icon-wrap" style="background:#E6FAF7">⚡</div>
+          <div class="notif-content">
+            <div class="notif-title">V2G放电完成</div>
+            <div class="notif-body">今日 08:00–10:30，在万达广场完成 V2G 放电 12.5kWh，获得收益 ¥13.75，已入账。</div>
+            <div class="notif-time">今天 10:35</div>
+          </div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon-wrap" style="background:#FEF5E6">🌙</div>
+          <div class="notif-content">
+            <div class="notif-title">谷时开始提醒</div>
+            <div class="notif-body">今晚 23:00 起进入谷时电价（¥0.35/kWh），您的智能充电计划将自动启动。</div>
+            <div class="notif-time">今天 22:00</div>
+          </div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon-wrap" style="background:var(--primary-soft)">📊</div>
+          <div class="notif-content">
+            <div class="notif-title">本月账单生成</div>
+            <div class="notif-body">3月份账单：充电消费 ¥163.40，V2G 收益 ¥31.50，净支出 ¥131.90，点击查看详情。</div>
+            <div class="notif-time">4月1日 08:00</div>
+          </div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon-wrap" style="background:#FFF0F1">🔋</div>
+          <div class="notif-content">
+            <div class="notif-title">充电完成</div>
+            <div class="notif-body">您的 Model Y 在南山停车场充电完成，共充入 45kWh，当前电量 96%，续航约 480km。</div>
+            <div class="notif-time">昨天 01:42</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon-wrap" style="background:#F5F0FF">🎉</div>
+          <div class="notif-content">
+            <div class="notif-title">新用户专属优惠</div>
+            <div class="notif-body">绑定第二辆车立享充电 9 折优惠，邀请好友注册还可获得 ¥30 充电券。</div>
+            <div class="notif-time">4月5日</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: PROFILE -->
+    <div class="page" id="page-profile">
+      <!-- User Hero -->
+      <div style="background:linear-gradient(135deg,var(--primary),#0B4FC9);border-radius:var(--radius);padding:28px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:20px">
+        <div style="width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;flex-shrink:0">李</div>
+        <div style="flex:1">
+          <div style="font-size:20px;font-weight:700;margin-bottom:4px">李瑾睿</div>
+          <div style="font-size:13px;opacity:.75">🚗 特斯拉 Model Y · 沪A·8E888</div>
+          <div style="font-size:13px;opacity:.75;margin-top:2px">📱 185****4285 · 🏅 黄金会员</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;opacity:.65;margin-bottom:4px">账户余额</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:28px;font-weight:700">¥ 286.50</div>
+          <button class="hero-btn solid" style="margin-top:8px;font-size:12px;padding:6px 16px">充值</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- My Cars -->
+        <div class="card">
+          <div class="card-header">
+            <div class="section-title">🚗 我的车辆</div>
+            <button class="btn btn-outline" style="padding:6px 14px;font-size:12px">+ 添加</button>
+          </div>
+          <div style="padding:16px;display:flex;gap:14px;align-items:center">
+            <div style="width:48px;height:48px;background:var(--primary-soft);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px">🚗</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:14px">Tesla Model Y 长续航</div>
+              <div style="font-size:12px;color:var(--text-2)">沪A·8E888 · 75kWh · V2G支持</div>
+              <div style="margin-top:8px">
+                <div class="flex-between" style="margin-bottom:4px">
+                  <span style="font-size:11px;color:var(--text-3)">当前电量</span>
+                  <span style="font-size:12px;font-weight:600;color:var(--primary)">78%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:78%;background:linear-gradient(90deg,var(--primary),var(--accent))"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="card">
+          <div class="card-header"><div class="section-title">⚙️ 账户设置</div></div>
+          <div>
+            <div class="v2g-toggle-row" style="padding:14px 16px">
+              <div>
+                <div style="font-size:13px;font-weight:500">充电完成推送</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="v2g-toggle-row" style="padding:14px 16px">
+              <div>
+                <div style="font-size:13px;font-weight:500">谷时到来提醒</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="v2g-toggle-row" style="padding:14px 16px;border:none">
+              <div>
+                <div style="font-size:13px;font-weight:500">自动续费</div>
+              </div>
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="grid-4" style="margin-top:20px">
+        <div class="stat-card blue" style="padding:18px">
+          <div class="stat-label">注册天数</div>
+          <div class="stat-value" style="font-size:24px">186<span class="stat-unit">天</span></div>
+        </div>
+        <div class="stat-card green" style="padding:18px">
+          <div class="stat-label">累计充电</div>
+          <div class="stat-value" style="font-size:24px">1,248<span class="stat-unit">kWh</span></div>
+        </div>
+        <div class="stat-card yellow" style="padding:18px">
+          <div class="stat-label">V2G总收益</div>
+          <div class="stat-value" style="font-size:24px">¥<span style="font-size:20px">312</span></div>
+        </div>
+        <div class="stat-card" style="padding:18px;background:var(--surface)">
+          <div class="stat-label">碳减排贡献</div>
+          <div class="stat-value" style="font-size:24px">312<span class="stat-unit">kg</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Mobile Toggle -->
+<button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 菜单</button>
+
+<!-- Station Detail Modal (hidden by default) -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center" onclick="closeModal()">
+  <div style="background:#fff;border-radius:var(--radius);padding:28px;max-width:480px;width:90%;position:relative;animation:fadeIn .2s ease" onclick="e=>e.stopPropagation()">
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px" id="modal-title">充电站详情</div>
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px" id="modal-sub">详细信息</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" id="modal-badges"></div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-primary" style="flex:1" onclick="navigate('charging', document.querySelectorAll(\'.nav-item\')[2]);closeModal()">🔌 立即导航前往</button>
+      <button class="btn btn-outline" onclick="closeModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navigation
+  function navigate(pageId, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    if (navEl) navEl.classList.add('active');
+    const titles = {
+      home:'首页总览', map:'充电地图', charging:'充电管理',
+      v2g:'V2G放电', pricing:'费用透明', records:'充电记录',
+      notify:'消息通知', profile:'个人中心'
+    };
+    document.getElementById('topbar-title').textContent = titles[pageId] || pageId;
+    // Close mobile sidebar
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo(0,0);
+  }
+
+  // Tab switching
+  function setTab(el) {
+    el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Sliders
+  function updateTarget(v) { document.getElementById('target-val').textContent = v + '%'; }
+  function updateMinSOC(v) { document.getElementById('soc-val').textContent = v + '%'; }
+
+  // Cost Calculator
+  function calcCost() {
+    const kwh = parseFloat(document.getElementById('calc-kwh').value) || 0;
+    const rate = parseFloat(document.getElementById('calc-time').value);
+    const cost = kwh * rate;
+    const saving = kwh * (rate - 0.35);
+    document.getElementById('calc-result').textContent = '¥ ' + cost.toFixed(2);
+    document.getElementById('calc-tip').textContent = saving > 0
+      ? `若在谷时充电可节省 ¥ ${saving.toFixed(2)}`
+      : '🎉 已选择最优谷时时段！';
+  }
+
+  // Price Chart
+  function drawPriceChart() {
+    const prices = [0.35,0.35,0.35,0.35,0.35,0.35,0.35,0.68,0.68,0.68,0.65,0.65,0.68,0.68,0.68,0.68,0.68,0.98,0.98,0.98,0.72,0.72,0.72,0.35];
+    const labels = ['0','','','3','','','6','','','9','','','12','','','15','','17','18','19','','21','','23'];
+    const chart = document.getElementById('price-chart');
+    const labelsEl = document.getElementById('price-labels');
+    if (!chart) return;
+    const max = 1.1;
+    chart.innerHTML = prices.map((p, i) => {
+      const h = Math.round((p / max) * 60);
+      const isPeak = p === 0.98;
+      const isValley = p === 0.35;
+      const color = isPeak ? 'var(--accent-warm)' : isValley ? 'var(--primary)' : 'var(--border)';
+      return `<div style="flex:1;display:flex;align-items:flex-end">
+        <div style="width:100%;height:${h}px;background:${color};border-radius:3px 3px 0 0;transition:height .5s ${i*0.02}s" title="${p}元/kWh"></div>
+      </div>`;
+    }).join('');
+    labelsEl.innerHTML = labels.map(l => `<div style="flex:1;text-align:center">${l}</div>`).join('');
+  }
+
+  // Station Modal
+  function showStationDetail(name) {
+    const data = {
+      '万达广场超充站': {sub:'镇江市新区万达广场 B1 停车场', badges:['120kW超充','V2G支持','8/10空闲','24小时营业'], info:'<div class="flex-between" style="margin-bottom:8px"><span class="text-muted">当前电价</span><span style="font-weight:700;color:var(--primary)">¥ 0.85/kWh</span></div><div class="flex-between" style="margin-bottom:8px"><span class="text-muted">服务费</span><span style="font-weight:700">¥ 0.05/kWh</span></div><div class="flex-between"><span class="text-muted">停车费</span><span style="font-weight:700">免费1小时</span></div>'},
+      '苏宁广场充电站': {sub:'镇江市京口区苏宁广场停车楼', badges:['60kW快充','6/8空闲','营业中'], info:'<div class="flex-between" style="margin-bottom:8px"><span class="text-muted">当前电价</span><span style="font-weight:700;color:var(--primary)">¥ 0.90/kWh</span></div><div class="flex-between"><span class="text-muted">停车费</span><span style="font-weight:700">¥ 3/小时</span></div>'},
+      '南山停车场': {sub:'镇江市润州区南山旅游区停车场', badges:['30kW快充','V2G支持','2/8空闲'], info:'<div class="flex-between" style="margin-bottom:8px"><span class="text-muted">当前电价</span><span style="font-weight:700;color:var(--primary)">¥ 0.80/kWh</span></div><div class="flex-between"><span class="text-muted">停车费</span><span style="font-weight:700">¥ 5/次</span></div>'},
+      '长途汽车站': {sub:'镇江市长途汽车客运站停车区', badges:['60kW快充','V2G支持','10/12空闲','24小时'], info:'<div class="flex-between" style="margin-bottom:8px"><span class="text-muted">当前电价</span><span style="font-weight:700;color:var(--primary)">¥ 0.82/kWh</span></div><div class="flex-between"><span class="text-muted">停车费</span><span style="font-weight:700">免费2小时</span></div>'}
+    };
+    const d = data[name];
+    if (!d) return;
+    document.getElementById('modal-title').textContent = '📍 ' + name;
+    document.getElementById('modal-sub').textContent = d.sub;
+    document.getElementById('modal-badges').innerHTML = d.badges.map(b =>
+      `<div class="badge idle">${b}</div>`
+    ).join('');
+    document.getElementById('modal-body').innerHTML = d.info;
+    document.getElementById('modal-overlay').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+  }
+
+  // Init
+  calcCost();
+  drawPriceChart();
+</script>
+</body>
+</html>
